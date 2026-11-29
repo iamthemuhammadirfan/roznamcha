@@ -1,5 +1,5 @@
 import type { Ref } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type ViewInstance } from 'react-native';
 
 import { entryKindLabel } from '@/i18n';
 import { formatDayUr, weekdayUr } from '@/lib/dates';
@@ -31,7 +31,7 @@ export interface ParchiData {
  * Always Urdu and always right-to-left, even when the app is in English: the worker
  * reads it, not the person holding the phone.
  */
-export function Parchi({ data, ref }: { data: ParchiData; ref?: Ref<View> }) {
+export function Parchi({ data, ref }: { data: ParchiData; ref?: Ref<ViewInstance> }) {
   const bal = balanceLabel(data.balancePaisa, ur);
   return (
     <View ref={ref} collapsable={false} style={styles.slip}>

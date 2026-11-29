@@ -1,4 +1,5 @@
 import * as SplashScreen from 'expo-splash-screen';
+import { useObserve } from 'expo-observe';
 import LottieView from 'lottie-react-native';
 import { createContext, type ReactNode, use, useCallback, useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
@@ -44,6 +45,13 @@ export function AnimatedSplash({
   const fade = useAnimatedStyle(() => ({ opacity: opacity.get() }));
 
   const contentReady = useCallback(() => setAppMounted(true), []);
+
+  // Time to interactive (EAS Observe) = the moment the splash is gone and the real
+  // screen can be touched. Only the first call per launch counts.
+  const { markInteractive } = useObserve();
+  useEffect(() => {
+    if (gone) markInteractive({ params: { signedIn: !ready } });
+  }, [gone, ready, markInteractive]);
 
   // Once playback can start, the native splash hands over as soon as Lottie has drawn
   // its first frame (onAnimationLoaded); the timeout is the fallback for both steps.

@@ -2,7 +2,7 @@ import { Directory, File, Paths } from 'expo-file-system';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { useRef, useState } from 'react';
-import { Alert, Linking, View } from 'react-native';
+import { Alert, Linking, View, type ViewInstance } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 
 import { useReceiptData } from '@/db/hooks';
@@ -38,7 +38,7 @@ export default function Receipt() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { businessName } = useMember();
   const { entry, balance } = useReceiptData(id);
-  const slip = useRef<View>(null);
+  const slip = useRef<ViewInstance>(null);
   const [busy, setBusy] = useState(false);
 
   if (!entry) return <Empty text={t.ledger.empty} />;
