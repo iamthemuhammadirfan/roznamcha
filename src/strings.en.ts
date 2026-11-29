@@ -348,6 +348,17 @@ export const en: Strings = {
     grandTotalHelp: 'Each project is accounted separately. This is only the sum.',
     otherProjects: 'Also on other projects',
   },
+  workerDays: {
+    title: 'Attendance calendar',
+    open: 'See on calendar',
+    all: 'All',
+    allProjects: 'All projects',
+    none: 'No attendance this month',
+    noneOfKind: 'No such days this month',
+    notMarked: 'No attendance marked that day',
+    wage: 'Wage',
+    monthWages: 'Earned this month',
+  },
   balance: {
     owedToWorker: 'We owe',
     owedByWorker: 'Recoverable',

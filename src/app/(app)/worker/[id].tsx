@@ -13,7 +13,7 @@ import {
 } from '@/db/hooks';
 import { changeRate, changeStartDate, endAssignment, reverseEntry, startDateProblem } from '@/db/mutations';
 import type { Attendance, LedgerEntry } from '@/db/schema';
-import { summarize } from '@/lib/attendance';
+import { type DayStatus, summarize } from '@/lib/attendance';
 import { entryEffects, reversedIds } from '@/lib/balance';
 import { formatDay } from '@/lib/dates';
 import { parseRupees } from '@/lib/money';
@@ -146,6 +146,10 @@ function ProjectBlock({
     router.push({ pathname: '/entry', params: { workerId: a.worker_id } });
   }
 
+  function openDays(status?: DayStatus) {
+    router.push({ pathname: '/worker-days', params: { id: a.worker_id, projectId: a.project_id, ...(status ? { status } : {}) } });
+  }
+
   function end() {
     Alert.alert(t.assignment.end, t.assignment.endConfirm, [
       { text: t.action.cancel, style: 'cancel' },
@@ -177,12 +181,32 @@ function ProjectBlock({
           </View>
         </View>
         {days.length > 0 ? (
-          // Earnings come from these days: a half day pays half the daily wage, absent pays nothing.
-          <Row style={{ flexWrap: 'wrap', gap: space.md }}>
-            <StatusCount status="full" n={summary.full} />
-            <StatusCount status="half" n={summary.half} />
-            <StatusCount status="absent" n={summary.absent} />
-          </Row>
+          // Earnings come from these days: a half day pays half the daily wage, absent pays
+          // nothing. Each count opens his calendar showing which days those were.
+          <View style={{ gap: space.xs }}>
+            <Row style={{ flexWrap: 'wrap', gap: space.sm }}>
+              {(['full', 'half', 'absent'] as const).map((s) => (
+                <Pressable
+                  key={s}
+                  accessibilityRole="button"
+                  accessibilityHint={t.workerDays.open}
+                  onPress={() => openDays(s)}
+                  style={({ pressed }) => [styles.count, pressed && { backgroundColor: colors.brandSoft }]}>
+                  <StatusCount status={s} n={summary[s]} />
+                </Pressable>
+              ))}
+            </Row>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => openDays()}
+              style={({ pressed }) => [styles.calendarLink, pressed && { backgroundColor: colors.brandSoft }]}>
+              <MaterialCommunityIcons name="calendar-month-outline" size={22} color={colors.brand} />
+              <T variant="bodyBold" style={{ flex: 1, color: colors.brand }}>
+                {t.workerDays.open}
+              </T>
+              <MaterialCommunityIcons name={isUrdu ? 'chevron-left' : 'chevron-right'} size={22} color={colors.brand} />
+            </Pressable>
+          </View>
         ) : null}
 
         {a.is_active ? (
@@ -370,6 +394,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     minHeight: 48,
     gap: space.sm,
+  },
+  count: {
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingHorizontal: space.sm,
+    minHeight: 44,
+    justifyContent: 'center',
+  },
+  calendarLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    minHeight: 44,
+    borderRadius: 10,
+    paddingHorizontal: space.sm,
   },
   struck: { textDecorationLine: 'line-through', color: colors.muted },
   trade: { alignSelf: 'flex-start', backgroundColor: colors.brandSoft, borderRadius: 999, paddingHorizontal: space.md },

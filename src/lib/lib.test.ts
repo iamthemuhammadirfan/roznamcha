@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 
 import { accessCount, accessOf, canSee, pickChanges, togglePick } from './access';
 import { flagsFor, hasFlags, localDayOf, parseTimestamp } from './attribution';
-import { activeOn, clashingMarks, coverage, monthWeeks, nextStatus, summarize } from './attendance';
+import { activeOn, clashingMarks, coverage, dayStatus, latestMonth, marksByDay, monthWeeks, nextStatus, summarize } from './attendance';
 import { attendanceEarning, computeBalance, reversedIds, splitBalances } from './balance';
 import { labourCash, projectSpend, summarizeExpenses, summarizeRange } from './expenses';
 import { addDays, daysBetween, presetRange, formatDay, formatDayUr, weekday } from './dates';
@@ -350,5 +350,30 @@ describe('munshi project access', () => {
     expect(accessCount({ all: false, ids: ['a', 'gone'] }, ['a', 'b'])).toBe(1);
     expect(accessCount({ all: false, ids: [] }, ['a'])).toBe(0);
     expect(accessCount({ all: true, ids: [] }, ['a'])).toBe('all');
+  });
+});
+
+describe('worker attendance calendar', () => {
+  test('overtime counts as a full day, unknown statuses count as nothing', () => {
+    expect(dayStatus('overtime')).toBe('full');
+    expect(dayStatus('half')).toBe('half');
+    expect(dayStatus('absent')).toBe('absent');
+    expect(dayStatus('leave')).toBeNull();
+  });
+
+  test('marks group by date; half a day on two projects keeps both', () => {
+    const days = marksByDay([
+      { date: '2026-11-02', status: 'full', p: '489' },
+      { date: '2026-11-03', status: 'half', p: '489' },
+      { date: '2026-11-03', status: 'half', p: '544' },
+    ]);
+    expect(days.get('2026-11-02')?.map((m) => m.p)).toEqual(['489']);
+    expect(days.get('2026-11-03')?.map((m) => m.p)).toEqual(['489', '544']);
+    expect(days.has('2026-11-04')).toBe(false);
+  });
+
+  test('the calendar opens on the newest month with a mark', () => {
+    expect(latestMonth([{ date: '2026-09-30' }, { date: '2026-11-01' }, { date: '2026-10-15' }])).toBe('2026-11');
+    expect(latestMonth([])).toBeNull();
   });
 });

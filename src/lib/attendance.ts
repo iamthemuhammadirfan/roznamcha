@@ -89,3 +89,34 @@ export function clashingMarks<M extends { status: string }>(status: string, else
   if (dayShare(status) + taken <= 1) return [];
   return elsewhere.filter((m) => dayShare(m.status) > 0);
 }
+
+/** The status a mark counts as on screen: overtime is a full day; anything unknown is null. */
+export function dayStatus(status: string): DayStatus | null {
+  if (status === 'full' || status === 'overtime') return 'full';
+  if (status === 'half' || status === 'absent') return status;
+  return null;
+}
+
+/**
+ * A worker's marks grouped by date, for his attendance calendar. A date usually has one
+ * mark; it has two when he did half a day on each of two projects.
+ */
+export function marksByDay<M extends { date: string }>(rows: M[]): Map<Day, M[]> {
+  const out = new Map<Day, M[]>();
+  for (const r of rows) {
+    const list = out.get(r.date);
+    if (list) list.push(r);
+    else out.set(r.date, [r]);
+  }
+  return out;
+}
+
+/** The newest `YYYY-MM` that has a mark, or null — where his calendar should open. */
+export function latestMonth(rows: { date: string }[]): string | null {
+  let best: string | null = null;
+  for (const r of rows) {
+    const m = r.date.slice(0, 7);
+    if (!best || m > best) best = m;
+  }
+  return best;
+}
