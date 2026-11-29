@@ -10,6 +10,7 @@ import { attendanceEarning } from '@/lib/balance';
 import { formatDay, today, weekday } from '@/lib/dates';
 import { lang, t } from '@/i18n';
 import { STATUS_ICON, STATUS_STYLE, statusLabel } from '@/ui/attendance';
+import { Chip } from '@/ui/chip';
 import { Card, Empty, Row, Screen } from '@/ui/controls';
 import { MonthGrid, MonthNav, monthOf, type YearMonth } from '@/ui/month-grid';
 import { CodePlate } from '@/ui/site-board';
@@ -73,34 +74,32 @@ export default function WorkerDays() {
     <Screen>
       <T variant="h1">{worker.name_ur}</T>
 
-      {/* Two equal columns, each label filling its button: shrink-wrapped chips clip the
-          last Nastaliq word on Android ("آدھا دن" → "آدھا"). */}
-      <View style={styles.filters}>
-        <FilterButton label={t.workerDays.all} selected={!status} onPress={() => setStatus(null)} />
+      <Row style={{ flexWrap: 'wrap', gap: space.sm }}>
+        <Chip label={t.workerDays.all} selected={!status} onPress={() => setStatus(null)} />
         {STATUSES.map((s) => (
-          <FilterButton
+          <Chip
             key={s}
             label={statusLabel(s)}
-            status={s}
+            icon={STATUS_ICON[s]}
             count={counts[s]}
             selected={status === s}
             onPress={() => setStatus(status === s ? null : s)}
           />
         ))}
-      </View>
+      </Row>
 
       {projects.length > 1 ? (
-        <View style={styles.filters}>
-          <FilterButton label={t.workerDays.allProjects} selected={!projectId} onPress={() => setProjectId(null)} />
+        <Row style={{ flexWrap: 'wrap', gap: space.sm }}>
+          <Chip label={t.workerDays.allProjects} selected={!projectId} onPress={() => setProjectId(null)} />
           {projects.map((a) => (
-            <FilterButton
+            <Chip
               key={a.project_id}
               label={a.project_code}
               selected={projectId === a.project_id}
               onPress={() => setProjectId(projectId === a.project_id ? null : a.project_id)}
             />
           ))}
-        </View>
+        </Row>
       ) : null}
 
       <Card style={{ padding: space.md, gap: space.sm }}>
@@ -194,39 +193,6 @@ export default function WorkerDays() {
   );
 }
 
-function FilterButton({
-  label,
-  status,
-  count,
-  selected,
-  onPress,
-}: {
-  label: string;
-  status?: DayStatus;
-  count?: number;
-  selected: boolean;
-  onPress: () => void;
-}) {
-  const fg = selected ? colors.white : status ? STATUS_STYLE[status].fg : colors.brand;
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
-      onPress={onPress}
-      style={[styles.filter, selected && { backgroundColor: colors.brand }]}>
-      {status ? <MaterialCommunityIcons name={STATUS_ICON[status]} size={20} color={fg} /> : null}
-      <T variant="bodyBold" numberOfLines={1} style={{ flex: 1, color: fg }}>
-        {label}
-      </T>
-      {count !== undefined ? (
-        <Num bold style={{ fontSize: 18, color: fg }}>
-          {count}
-        </Num>
-      ) : null}
-    </Pressable>
-  );
-}
-
 /** Status pill, project and the wage that day earned. */
 function MarkRow({ mark, project }: { mark: Attendance; project?: { project_code: string; project_name: string } }) {
   const s = dayStatus(mark.status);
@@ -255,19 +221,6 @@ function MarkRow({ mark, project }: { mark: Attendance; project?: { project_code
 }
 
 const styles = StyleSheet.create({
-  filters: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  filter: {
-    flexBasis: '45%',
-    flexGrow: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.sm,
-    minHeight: 48,
-    borderRadius: 12,
-    borderWidth: 2,
-    borderColor: colors.brand,
-    paddingHorizontal: space.md,
-  },
   day: { flex: 1, borderRadius: 10, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   daySelected: { borderWidth: 2, borderColor: colors.brand },
   fill: { position: 'absolute', top: 0, bottom: 0, start: 0, end: 0, flexDirection: 'row' },

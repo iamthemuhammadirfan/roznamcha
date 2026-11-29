@@ -27,7 +27,9 @@ export function Chip({
       onPress={onPress}
       style={[styles.chip, selected && { backgroundColor: colors.brand }]}>
       {icon ? <MaterialCommunityIcons name={icon} size={20} color={fg} /> : null}
-      <T variant="bodyBold" style={{ color: fg }}>
+      {/* One line with a little slack: Android measures Nastaliq a few pixels short, so a
+          two-word label ("آدھا دن") wrapped and lost its last word. */}
+      <T variant="bodyBold" numberOfLines={1} style={{ color: fg, paddingHorizontal: 4 }}>
         {label}
       </T>
       {count !== undefined ? (
