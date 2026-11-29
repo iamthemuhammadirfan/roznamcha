@@ -77,6 +77,7 @@ export default function AppLayout() {
       <Stack.Screen name="trades" options={{ headerTitle: title(t.trades.title, false) }} />
       <Stack.Screen name="assign" options={{ headerTitle: title(t.assignment.title) }} />
       <Stack.Screen name="worker/[id]" options={{ headerTitle: title(t.ledger.title, false) }} />
+      <Stack.Screen name="worker-days" options={{ headerTitle: title(t.workerDays.title, false) }} />
       <Stack.Screen name="attendance" options={{ headerTitle: title(t.attendance.title) }} />
       <Stack.Screen name="attendance-day" options={{ headerTitle: title(t.attendance.title) }} />
       <Stack.Screen name="entry" options={{ headerTitle: title(t.entry.new) }} />

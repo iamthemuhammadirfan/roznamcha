@@ -4,6 +4,7 @@ import {
 } from '@expo-google-fonts/noto-naskh-arabic';
 import { PowerSyncContext } from '@powersync/react-native';
 import { useFonts } from 'expo-font';
+import { Observe, ObserveRoot } from 'expo-observe';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -16,6 +17,21 @@ import { SessionProvider, useSession } from '@/state/session';
 import { AnimatedSplash } from '@/ui/animated-splash';
 
 SplashScreen.preventAutoHideAsync();
+
+// EAS Observe: startup and per-screen timings from release builds (debug builds don't
+// send). Must run before any screen mounts. Route params carry record ids and, for
+// member screens, a person's name and email — none of that leaves the phone; the route
+// pattern is enough to tell screens apart. Add any new param key here.
+Observe.configure({
+  integrations: {
+    'expo-router': {
+      filteredParams: [
+        'id', 'projectId', 'workerId', 'userId', 'name', 'email',
+        'category', 'date', 'from', 'to', 'preset', 'assign',
+      ],
+    },
+  },
+});
 
 // Expo Router resolves the launch URL asynchronously and then updates navigation
 // state, so the navigator must be mounted on the very first render — never return
@@ -55,7 +71,7 @@ function Gate({ fontsLoaded }: { fontsLoaded: boolean }) {
   );
 }
 
-export default function RootLayout() {
+function RootLayout() {
   const [fontsLoaded] = useFonts({
     NotoNaskhArabic_400Regular,
     NotoNaskhArabic_700Bold,
@@ -73,3 +89,5 @@ export default function RootLayout() {
     </PowerSyncContext>
   );
 }
+
+export default ObserveRoot.wrap(RootLayout);

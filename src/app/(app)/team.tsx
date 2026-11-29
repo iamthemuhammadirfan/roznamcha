@@ -67,7 +67,7 @@ export default function TeamScreen() {
                 {t.role.munshi}
               </T>
             </Row>
-          ) : null
+          ) : undefined
         }
         ListEmptyComponent={<Empty text={t.team.empty} />}
         renderItem={({ item: m }) => (

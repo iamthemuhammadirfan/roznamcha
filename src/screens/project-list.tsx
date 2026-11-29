@@ -169,7 +169,7 @@ export function ProjectList() {
           </>
         }
         ListEmptyComponent={
-          loading ? null : (
+          loading ? undefined : (
             <Empty
               text={
                 query || filter !== 'open'

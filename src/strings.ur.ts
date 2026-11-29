@@ -345,6 +345,17 @@ export const ur = {
     grandTotalHelp: 'ہر پراجیکٹ کا حساب الگ ہے۔ یہ صرف مجموعہ ہے۔',
     otherProjects: 'دوسرے پراجیکٹس پر بھی',
   },
+  workerDays: {
+    title: 'حاضری کا کیلنڈر',
+    open: 'کیلنڈر میں دیکھیں',
+    all: 'سب',
+    allProjects: 'تمام پراجیکٹ',
+    none: 'اس مہینے کوئی حاضری نہیں',
+    noneOfKind: 'اس مہینے ایسا کوئی دن نہیں',
+    notMarked: 'اس دن حاضری نہیں لگی',
+    wage: 'دیہاڑی',
+    monthWages: 'اس مہینے کی کمائی',
+  },
   balance: {
     owedToWorker: 'ہمارے ذمے',
     owedByWorker: 'وصول طلب',
