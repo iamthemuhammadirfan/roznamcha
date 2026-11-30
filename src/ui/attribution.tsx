@@ -14,6 +14,7 @@ import { useMembers } from '@/db/hooks';
 import { lang, t } from '@/i18n';
 import { flagsFor, hasFlags, parseTimestamp } from '@/lib/attribution';
 import { formatDay, toDay } from '@/lib/dates';
+import { displayLogin } from '@/lib/phone';
 import { useMember, useSession } from '@/state/session';
 
 import { Num, T } from './text';
@@ -42,7 +43,7 @@ export function useAttribution(): ((row: Attributable) => AttributionInfo) | nul
     const m = new Map<string, Person>();
     for (const x of members)
       m.set(x.user_id, {
-        name: x.name ?? x.email ?? t.audit.unknown,
+        name: x.name ?? displayLogin(x.email) ?? t.audit.unknown,
         owner: x.role === 'owner',
       });
     return m;

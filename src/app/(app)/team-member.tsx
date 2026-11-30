@@ -5,9 +5,9 @@ import { Alert, StyleSheet } from "react-native";
 import { useProjects } from "@/db/hooks";
 import { t } from "@/i18n";
 import { NO_ACCESS, type ProjectAccess } from "@/lib/access";
+import { displayLogin, memberPhone } from "@/lib/phone";
 import {
   cleanName,
-  cleanPhone,
   createMunshi,
   MIN_PASSWORD,
   resetMunshiPassword,
@@ -24,7 +24,8 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
  * Owner only, opened from Settings → Team. With `userId`: set that munshi's password.
- * Without: create a new munshi (email + password) and pick their projects. The password
+ * Without: create a new munshi (mobile number + password; email optional) and pick their
+ * projects. The number is their sign-in unless an email is given. The password
  * is shown in plain text on purpose — the owner has to tell it to the munshi.
  */
 export default function TeamMember() {
@@ -49,9 +50,7 @@ export default function TeamMember() {
 
   // Checked here first so the common mistakes don't need the internet to be caught.
   const local: TeamError | null =
-    !resetting &&
-    cleanPhone(phone) === false &&
-    phone.replace(/\D/g, "").length >= 7
+    !resetting && memberPhone(phone) === null && phone.replace(/\D/g, "").length >= 10
       ? "invalid_phone"
       : !resetting && email.trim() && !EMAIL.test(email.trim())
         ? "invalid_email"
@@ -61,8 +60,8 @@ export default function TeamMember() {
   const ready =
     (resetting ||
       (cleanName(name) !== null &&
-        cleanPhone(phone) !== false &&
-        EMAIL.test(email.trim()))) &&
+        memberPhone(phone) !== null &&
+        (!email.trim() || EMAIL.test(email.trim())))) &&
     password.length >= MIN_PASSWORD;
 
   async function submit() {
@@ -81,7 +80,7 @@ export default function TeamMember() {
       : await createMunshi(
           businessId,
           name,
-          cleanPhone(phone) || "",
+          memberPhone(phone)!,
           email,
           password,
           access,
@@ -124,7 +123,7 @@ export default function TeamMember() {
         <Card>
           <T variant="bodyBold">{params.name || t.role.munshi}</T>
           {params.email ? (
-            <Num style={{ color: colors.muted }}>{params.email}</Num>
+            <Num style={{ color: colors.muted }}>{displayLogin(params.email)}</Num>
           ) : null}
         </Card>
       ) : (
@@ -138,7 +137,8 @@ export default function TeamMember() {
             testID="team-name"
           />
           <Field
-            label={t.team.phoneOptional}
+            label={t.team.phone}
+            hint={t.team.phoneHint}
             value={phone}
             onChangeText={setPhone}
             numeric
@@ -148,7 +148,7 @@ export default function TeamMember() {
             style={styles.latin}
           />
           <Field
-            label={t.auth.email}
+            label={t.team.emailOptional}
             hint={`${t.team.emailHint} ${t.team.restoreHint}`}
             value={email}
             onChangeText={setEmail}

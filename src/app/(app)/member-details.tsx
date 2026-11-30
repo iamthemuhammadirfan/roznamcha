@@ -6,7 +6,8 @@ import { useMemberProjects, useMembers, useProjects } from '@/db/hooks';
 import { setMemberProjects, updateMemberDetails } from '@/db/mutations';
 import { t } from '@/i18n';
 import { accessOf, type ProjectAccess } from '@/lib/access';
-import { cleanName, cleanPhone, type TeamError } from '@/lib/team';
+import { displayLogin, memberPhone } from '@/lib/phone';
+import { cleanName, type TeamError } from '@/lib/team';
 import { useMember, useWriteContext } from '@/state/session';
 import { Banner, Button, Empty, Field, Screen } from '@/ui/controls';
 import { ProjectAccessPicker } from '@/ui/project-access';
@@ -44,8 +45,9 @@ export default function MemberDetails() {
   async function save() {
     const n = cleanName(nameDraft);
     if (!n) return setError('invalid_name');
-    const p = cleanPhone(phoneDraft);
-    if (p === false) return setError('invalid_phone');
+    // Every account needs a number now; it can be changed but not cleared.
+    const p = memberPhone(phoneDraft);
+    if (!p) return setError('invalid_phone');
     // Only when changed: Save is also how the owner assigns projects.
     if (n !== row!.name || p !== row!.phone) await updateMemberDetails(row!.id, n, p);
     if (ownerOfMunshi && access) await setMemberProjects(ctx, row!, access);
@@ -53,8 +55,8 @@ export default function MemberDetails() {
   }
 
   return (
-    <Screen footer={<Button label={t.team.saveDetails} onPress={save} disabled={!nameDraft.trim()} />}>
-      {row.email ? <Num style={styles.email}>{row.email}</Num> : null}
+    <Screen footer={<Button label={t.team.saveDetails} onPress={save} disabled={!nameDraft.trim() || !phoneDraft.trim()} />}>
+      {row.email ? <Num style={styles.email}>{displayLogin(row.email)}</Num> : null}
       <Field
         label={t.team.name}
         hint={t.team.detailsHint}
@@ -68,7 +70,7 @@ export default function MemberDetails() {
         testID="member-name"
       />
       <Field
-        label={t.team.phoneOptional}
+        label={t.team.phone}
         value={phoneDraft}
         onChangeText={(v) => {
           setPhone(v);

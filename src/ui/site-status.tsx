@@ -18,6 +18,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { isUrdu } from '@/i18n';
+import { displayLogin } from '@/lib/phone';
 
 import { Num, T } from './text';
 import { colors, space } from './theme';
@@ -182,7 +183,7 @@ export function SiteStatus({
             </View>
             {email ? (
               <Num numberOfLines={1} style={styles.email}>
-                {email}
+                {displayLogin(email)}
               </Num>
             ) : null}
           </View>
