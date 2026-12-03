@@ -7,7 +7,7 @@ import { useMemberProjects, useMembers, useProjects } from '@/db/hooks';
 import { lang, t } from '@/i18n';
 import { accessCount, accessOf } from '@/lib/access';
 import { formatDay, toDay } from '@/lib/dates';
-import { displayLogin } from '@/lib/phone';
+import { displayLogin, formatPhone } from '@/lib/phone';
 import { revokeMunshi } from '@/lib/team';
 import { useMember, useSession } from '@/state/session';
 import { ChoiceDialog } from '@/ui/choice-dialog';
@@ -138,7 +138,7 @@ function MunshiCard({
               {t.team.noName}
             </T>
           )}
-          {m.phone ? <Num style={styles.phone}>{m.phone}</Num> : null}
+          {m.phone ? <Num style={styles.phone}>{formatPhone(m.phone)}</Num> : null}
           <Num numberOfLines={1} style={styles.email}>
             {displayLogin(m.email) ?? '—'}
           </Num>

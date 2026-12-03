@@ -8,7 +8,7 @@ import { attendanceEarning, computeBalance, reversedIds, splitBalances } from '.
 import { labourCash, projectSpend, summarizeExpenses, summarizeRange } from './expenses';
 import { addDays, daysBetween, presetRange, formatDay, formatDayUr, weekday } from './dates';
 import { formatRupees, parseRupees, toWhatsAppNumber } from './money';
-import { displayLogin, formatPhone, loginPhone, phoneLoginEmail, phoneOfLoginEmail, signInEmail } from './phone';
+import { displayLogin, formatPhone, loginPhone, memberPhone, phoneLoginEmail, phoneOfLoginEmail, signInEmail } from './phone';
 import { makeRefCode } from './ref-code';
 
 describe('money', () => {
@@ -401,7 +401,11 @@ describe('phone login', () => {
   test('a phone login shows as the number, a real email as itself', () => {
     expect(phoneOfLoginEmail('923001234567@phone.roznamcha.app')).toBe('923001234567');
     expect(phoneOfLoginEmail('admin@yopmail.com')).toBeNull();
-    expect(displayLogin('923001234567@phone.roznamcha.app')).toBe('+92 300 1234567');
+    expect(displayLogin('923001234567@phone.roznamcha.app')).toBe('03001234567');
+    expect(formatPhone('+923001234567')).toBe('03001234567');
+    expect(memberPhone('+92 300 1234567')).toBe('03001234567');
+    expect(memberPhone('+971 50 123 4567')).toBe('+971501234567');
+    expect(memberPhone('123')).toBeNull();
     expect(displayLogin('admin@yopmail.com')).toBe('admin@yopmail.com');
     expect(displayLogin(null)).toBeNull();
     expect(formatPhone('971501234567')).toBe('+971501234567');

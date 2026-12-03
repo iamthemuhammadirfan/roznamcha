@@ -83,6 +83,11 @@ function loginPhone(input: unknown): string | null {
   return international && international.length >= 10 && international.length <= 15 ? international : null;
 }
 
+/** Same as src/lib/phone.ts memberPhone: 03001234567 for Pakistan, +digits otherwise. */
+function storedPhone(login: string): string {
+  return login.startsWith('92') && login.length === 12 ? `0${login.slice(2)}` : `+${login}`;
+}
+
 type Access = { all: boolean; ids: string[] };
 
 /** "All projects" or a list of project ids; nothing given means no project yet. */
@@ -134,7 +139,7 @@ Deno.serve(async (req) => {
     const login = loginPhone(body.phone);
     // With no email the number is the login, so it must be a real mobile number.
     if (!typedEmail && !login) return fail(400, 'invalid_phone');
-    const phone = login ? `+${login}` : cleanPhone(body.phone);
+    const phone = login ? storedPhone(login) : cleanPhone(body.phone);
     if (phone === false) return fail(400, 'invalid_phone');
     const email = typedEmail || `${login}@${PHONE_LOGIN_DOMAIN}`;
     const details = { name, phone };

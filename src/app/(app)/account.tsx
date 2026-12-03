@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useMembers } from '@/db/hooks';
 import { t } from '@/i18n';
-import { displayLogin, phoneOfLoginEmail } from '@/lib/phone';
+import { displayLogin, formatPhone, phoneOfLoginEmail } from '@/lib/phone';
 import { useMember, useSession } from '@/state/session';
 import { Banner, Button } from '@/ui/controls';
 import { SettingsRow, SettingsSection } from '@/ui/settings-list';
@@ -65,7 +65,7 @@ export default function AccountScreen() {
             <SettingsRow
               icon="phone-outline"
               label={t.team.phone}
-              detail={me?.phone ? <Num style={styles.detail}>{me.phone}</Num> : '—'}
+              detail={me?.phone ? <Num style={styles.detail}>{formatPhone(me.phone)}</Num> : '—'}
             />
             <SettingsRow icon="office-building-outline" label={t.settings.business} detail={member.businessName} />
             <SettingsRow icon={icon} label={t.settings.role} detail={t.role[member.role]} />

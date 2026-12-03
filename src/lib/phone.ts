@@ -41,11 +41,11 @@ export function signInEmail(identifier: string): string | null {
   return phoneLoginEmail(id);
 }
 
-/** 923001234567 → +92 300 1234567; other canonical numbers as +digits. */
+/** A Pakistani mobile the way people write it, no spaces: 923001234567 → 03001234567; others as +digits. */
 export function formatPhone(phone: string): string {
   const p = loginPhone(phone) ?? (/^\d{10,15}$/.test(phone) ? phone : null);
   if (!p) return phone;
-  return p.startsWith('92') && p.length === 12 ? `+92 ${p.slice(2, 5)} ${p.slice(5)}` : `+${p}`;
+  return p.startsWith('92') && p.length === 12 ? `0${p.slice(2)}` : `+${p}`;
 }
 
 /** How to show a login: the number for a phone login, otherwise the email itself. */
@@ -55,10 +55,12 @@ export function displayLogin(email: string | null | undefined): string | null {
 }
 
 /**
- * A member's number as saved on membership.phone: +923001234567, so every number is
- * stored one way. Null when it isn't a usable mobile number.
+ * A member's number as saved on membership.phone, one way for every number: a Pakistani
+ * mobile as 03001234567, another country's as +971501234567. Null when it isn't a usable
+ * mobile number. supabase/functions/team/index.ts repeats this as storedPhone.
  */
 export function memberPhone(input: string | null | undefined): string | null {
   const p = loginPhone(input);
-  return p ? `+${p}` : null;
+  if (!p) return null;
+  return p.startsWith('92') && p.length === 12 ? `0${p.slice(2)}` : `+${p}`;
 }
