@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useMembers } from '@/db/hooks';
 import { t } from '@/i18n';
+import { displayLogin, formatPhone, phoneOfLoginEmail } from '@/lib/phone';
 import { useMember, useSession } from '@/state/session';
 import { Banner, Button } from '@/ui/controls';
 import { SettingsRow, SettingsSection } from '@/ui/settings-list';
@@ -21,6 +22,8 @@ export default function AccountScreen() {
   const icon = member.role === 'owner' ? 'account-tie' : 'account-hard-hat';
   // This person's own row, for their name and number (synced; null in local mode).
   const me = useMembers().find((m) => m.user_id === member.userId && m.business_id === member.businessId);
+  // A phone login's internal email is never shown; the number stands in for it.
+  const realEmail = phoneOfLoginEmail(member.email) ? null : member.email;
 
   return (
     <SafeAreaView edges={['bottom']} style={styles.screen}>
@@ -37,7 +40,7 @@ export default function AccountScreen() {
           ) : null}
           {member.email ? (
             <Num bold={!me?.name} style={styles.email}>
-              {member.email}
+              {displayLogin(member.email)}
             </Num>
           ) : null}
           <View style={styles.roleChip}>
@@ -61,16 +64,16 @@ export default function AccountScreen() {
             />
             <SettingsRow
               icon="phone-outline"
-              label={t.team.phoneOptional}
-              detail={me?.phone ? <Num style={styles.detail}>{me.phone}</Num> : '—'}
+              label={t.team.phone}
+              detail={me?.phone ? <Num style={styles.detail}>{formatPhone(me.phone)}</Num> : '—'}
             />
             <SettingsRow icon="office-building-outline" label={t.settings.business} detail={member.businessName} />
             <SettingsRow icon={icon} label={t.settings.role} detail={t.role[member.role]} />
-            {member.email ? (
+            {realEmail ? (
               <SettingsRow
                 icon="email-outline"
                 label={t.auth.email}
-                detail={<Num style={styles.detail}>{member.email}</Num>}
+                detail={<Num style={styles.detail}>{realEmail}</Num>}
               />
             ) : null}
           </SettingsSection>

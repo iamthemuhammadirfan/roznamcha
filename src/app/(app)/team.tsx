@@ -7,6 +7,7 @@ import { useMemberProjects, useMembers, useProjects } from '@/db/hooks';
 import { lang, t } from '@/i18n';
 import { accessCount, accessOf } from '@/lib/access';
 import { formatDay, toDay } from '@/lib/dates';
+import { displayLogin, formatPhone } from '@/lib/phone';
 import { revokeMunshi } from '@/lib/team';
 import { useMember, useSession } from '@/state/session';
 import { ChoiceDialog } from '@/ui/choice-dialog';
@@ -91,7 +92,7 @@ export default function TeamScreen() {
         open={removing !== null}
         onClose={() => setRemoving(null)}
         title={t.team.revoke}
-        description={removing ? `${removing.name ?? removing.email ?? ''}\n${t.team.revokeConfirm}` : undefined}
+        description={removing ? `${removing.name ?? displayLogin(removing.email) ?? ''}\n${t.team.revokeConfirm}` : undefined}
         actions={[{ label: t.team.revoke, tone: 'danger', onPress: () => removing && revoke(removing) }]}
         cancelLabel={t.action.cancel}
       />
@@ -137,9 +138,9 @@ function MunshiCard({
               {t.team.noName}
             </T>
           )}
-          {m.phone ? <Num style={styles.phone}>{m.phone}</Num> : null}
+          {m.phone ? <Num style={styles.phone}>{formatPhone(m.phone)}</Num> : null}
           <Num numberOfLines={1} style={styles.email}>
-            {m.email ?? '—'}
+            {displayLogin(m.email) ?? '—'}
           </Num>
           <Row style={{ gap: space.xs }}>
             <T variant="small">{t.role.munshi}</T>

@@ -69,8 +69,9 @@ async function toTeamError(error: unknown): Promise<TeamError> {
 }
 
 /**
- * `restored` when the email was a removed munshi, now back with this password. The
- * munshi starts on the projects in `access`.
+ * `restored` when the number (or email) was a removed munshi, now back with this
+ * password. The number is required; with no email the munshi signs in with the number.
+ * The munshi starts on the projects in `access`.
  */
 export function createMunshi(
   businessId: string,
@@ -85,7 +86,7 @@ export function createMunshi(
     businessId,
     name: name.trim(),
     phone,
-    email: email.trim(),
+    email: email.trim() || undefined,
     password,
     allProjects: access.all,
     projectIds: access.ids,

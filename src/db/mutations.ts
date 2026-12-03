@@ -118,6 +118,14 @@ export async function updateMemberDetails(id: string, name: string, phone: strin
 }
 
 /**
+ * Just the number, for the "add your mobile number" prompt (ui/phone-required.tsx):
+ * the member may have no name yet, and a null name must stay null. Pass memberPhone().
+ */
+export async function setMemberPhone(id: string, phone: string) {
+  await db.update(membership).set({ phone }).where(eq(membership.id, id));
+}
+
+/**
  * Owner only (RLS and a trigger refuse anyone else): which projects a munshi works on.
  * Writes only the difference, so a pick that already exists is never inserted twice —
  * Postgres's unique (membership_id, project_id) isn't enforced on the phone.

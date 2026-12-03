@@ -8,6 +8,7 @@ import { attendanceEarning, computeBalance, reversedIds, splitBalances } from '.
 import { labourCash, projectSpend, summarizeExpenses, summarizeRange } from './expenses';
 import { addDays, daysBetween, presetRange, formatDay, formatDayUr, weekday } from './dates';
 import { formatRupees, parseRupees, toWhatsAppNumber } from './money';
+import { displayLogin, formatPhone, loginPhone, memberPhone, phoneLoginEmail, phoneOfLoginEmail, signInEmail } from './phone';
 import { makeRefCode } from './ref-code';
 
 describe('money', () => {
@@ -375,5 +376,38 @@ describe('worker attendance calendar', () => {
   test('the calendar opens on the newest month with a mark', () => {
     expect(latestMonth([{ date: '2026-09-30' }, { date: '2026-11-01' }, { date: '2026-10-15' }])).toBe('2026-11');
     expect(latestMonth([])).toBeNull();
+  });
+});
+
+describe('phone login', () => {
+  test('any usual spelling of a number is one login', () => {
+    for (const n of ['03001234567', '0300-1234567', '+92 300 1234567', '923001234567', '3001234567']) {
+      expect(loginPhone(n)).toBe('923001234567');
+    }
+    expect(loginPhone('+971 50 123 4567')).toBe('971501234567');
+    expect(loginPhone('00971501234567')).toBe('971501234567');
+    expect(loginPhone('12345')).toBeNull();
+    expect(loginPhone('971501234567')).toBeNull(); // a foreign number needs its + or 00
+    expect(loginPhone('')).toBeNull();
+  });
+
+  test('sign-in takes a number or an email', () => {
+    expect(signInEmail(' 0300 1234567 ')).toBe('923001234567@phone.roznamcha.app');
+    expect(signInEmail('Admin@YopMail.com ')).toBe('admin@yopmail.com');
+    expect(signInEmail('123')).toBeNull();
+    expect(phoneLoginEmail('0300-1234567')).toBe('923001234567@phone.roznamcha.app');
+  });
+
+  test('a phone login shows as the number, a real email as itself', () => {
+    expect(phoneOfLoginEmail('923001234567@phone.roznamcha.app')).toBe('923001234567');
+    expect(phoneOfLoginEmail('admin@yopmail.com')).toBeNull();
+    expect(displayLogin('923001234567@phone.roznamcha.app')).toBe('03001234567');
+    expect(formatPhone('+923001234567')).toBe('03001234567');
+    expect(memberPhone('+92 300 1234567')).toBe('03001234567');
+    expect(memberPhone('+971 50 123 4567')).toBe('+971501234567');
+    expect(memberPhone('123')).toBeNull();
+    expect(displayLogin('admin@yopmail.com')).toBe('admin@yopmail.com');
+    expect(displayLogin(null)).toBeNull();
+    expect(formatPhone('971501234567')).toBe('+971501234567');
   });
 });

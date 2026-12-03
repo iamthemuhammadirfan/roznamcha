@@ -9,6 +9,13 @@
 // membership goes and, if they belong nowhere else, their login is banned. Adding the
 // same email again brings them back.
 //
+// Accounts are kept by mobile number. A munshi added with only a number signs in with
+// it: the login is an email made from it (923001234567@phone.roznamcha.app), never shown
+// or mailed; the app turns a typed number back into it (src/lib/phone.ts — loginPhone and
+// phoneLoginEmail below repeat it; keep the two in step). An email is still accepted, as
+// the login instead; the number is then the member's contact number. Apps from before
+// this change may send an email and no number, which is still allowed.
+//
 // A new munshi starts on the projects the owner picked on the same form: "All projects"
 // or a list (membership.all_projects and membership_project). Changing them later is a
 // normal offline edit from the phone; see setMemberProjects in the app.
@@ -26,7 +33,7 @@ type Body =
   | {
       action: 'create';
       businessId: string;
-      email: string;
+      email?: string;
       password: string;
       name: string;
       phone?: string;
@@ -61,6 +68,24 @@ function cleanPhone(phone: unknown): string | null | false {
   const p = String(phone ?? '').replace(/[^\d+]/g, '');
   if (!p) return null;
   return p.length >= 7 && p.length <= 20 ? p : false;
+}
+
+const PHONE_LOGIN_DOMAIN = 'phone.roznamcha.app';
+
+/** Same as src/lib/phone.ts loginPhone: one canonical string of digits, or null. */
+function loginPhone(input: unknown): string | null {
+  const raw = String(input ?? '').trim();
+  const digits = raw.replace(/\D/g, '');
+  if (digits.startsWith('92') && digits.length === 12) return digits;
+  if (digits.startsWith('0') && digits.length === 11) return `92${digits.slice(1)}`;
+  if (digits.length === 10 && digits.startsWith('3')) return `92${digits}`;
+  const international = raw.startsWith('+') ? digits : digits.startsWith('00') ? digits.slice(2) : null;
+  return international && international.length >= 10 && international.length <= 15 ? international : null;
+}
+
+/** Same as src/lib/phone.ts memberPhone: 03001234567 for Pakistan, +digits otherwise. */
+function storedPhone(login: string): string {
+  return login.startsWith('92') && login.length === 12 ? `0${login.slice(2)}` : `+${login}`;
 }
 
 type Access = { all: boolean; ids: string[] };
@@ -107,12 +132,16 @@ Deno.serve(async (req) => {
   if (caller?.role !== 'owner') return fail(403, 'not_owner');
 
   if (body.action === 'create') {
-    const email = String(body.email ?? '').trim().toLowerCase();
-    if (!EMAIL.test(email)) return fail(400, 'invalid_email');
+    const typedEmail = String(body.email ?? '').trim().toLowerCase();
+    if (typedEmail && !EMAIL.test(typedEmail)) return fail(400, 'invalid_email');
     const name = cleanName(body.name);
     if (!name) return fail(400, 'invalid_name');
-    const phone = cleanPhone(body.phone);
+    const login = loginPhone(body.phone);
+    // With no email the number is the login, so it must be a real mobile number.
+    if (!typedEmail && !login) return fail(400, 'invalid_phone');
+    const phone = login ? storedPhone(login) : cleanPhone(body.phone);
     if (phone === false) return fail(400, 'invalid_phone');
+    const email = typedEmail || `${login}@${PHONE_LOGIN_DOMAIN}`;
     const details = { name, phone };
     const access = cleanAccess(body.allProjects, body.projectIds);
     if (!access) return fail(400, 'bad_request');
